@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 minelogy-dev
+// SPDX-License-Identifier: MIT
+
 #include "picker.h"
 #include "storage.h"
 #include "prompts.h"

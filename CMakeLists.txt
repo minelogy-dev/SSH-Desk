@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 minelogy-dev
+# SPDX-License-Identifier: MIT
+
 cmake_minimum_required(VERSION 3.21)
 project(SshDesk VERSION 1.9.0 LANGUAGES CXX)
 
@@ -50,6 +53,7 @@ set_target_properties(SshDesk PROPERTIES
 include(GNUInstallDirs)
 install(TARGETS SshDesk BUNDLE DESTINATION . RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/sshdesk RENAME copyright)
     install(FILES assets/sshdesk.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES assets/sshdesk.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endif()
@@ -76,7 +80,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
     set(CPACK_RPM_PACKAGE_ARCHITECTURE "${CMAKE_SYSTEM_PROCESSOR}")
     set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase-gui, openssh-clients")
-    set(CPACK_RPM_PACKAGE_LICENSE "Unspecified")
+    set(CPACK_RPM_PACKAGE_LICENSE "MIT")
     set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
         "/usr/share/applications" "/usr/share/icons" "/usr/share/icons/hicolor"
         "/usr/share/icons/hicolor/scalable" "/usr/share/icons/hicolor/scalable/apps")

@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 minelogy-dev -->
+<!-- SPDX-License-Identifier: MIT -->
+
 <RCC>
  <qresource prefix="/desk">
   <file>storage.sh</file>

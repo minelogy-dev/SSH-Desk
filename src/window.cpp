@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 minelogy-dev
+// SPDX-License-Identifier: MIT
+
 #include "window.h"
 #include "values.h"
 #include "advanced.h"

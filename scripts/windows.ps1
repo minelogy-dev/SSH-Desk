@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 minelogy-dev
+# SPDX-License-Identifier: MIT
+
 # Run from the project root after building the selected MinSizeRel target.
 param(
     [Parameter(Mandatory)][string] $Executable,
@@ -38,7 +41,7 @@ foreach ($dll in 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll', 'vcruntime1
     Copy-Item -LiteralPath (Join-Path $runtime.FullName $dll) -Destination $Destination
 }
 Set-Content -Path "$Destination\qt.conf" -Encoding ascii -Value @('[Paths]', 'Prefix=.', 'Plugins=.', 'Translations=translations')
-Copy-Item -LiteralPath "$root\README.md" -Destination $Destination
+Copy-Item -LiteralPath "$root\README.md", "$root\README.en.md", "$root\LICENSE" -Destination $Destination
 Copy-Item -Recurse -LiteralPath "$root\third_party\qt" -Destination "$Destination\licenses"
 if (Test-Path -LiteralPath "$QtRoot\sbom") {
     Compress-Archive -Path "$QtRoot\sbom\qtbase-*.spdx", "$QtRoot\sbom\qttranslations-*.spdx" -DestinationPath "$Destination\licenses\Qt-inventories.zip"

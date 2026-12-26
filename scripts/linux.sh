@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 minelogy-dev
+# SPDX-License-Identifier: MIT
+
 # Run from the source tree after testing a native Linux build.
 set -euo pipefail
 build=$(realpath "${1:-build}")
@@ -27,6 +30,7 @@ version=$(dpkg-deb -f "$deb" Version)
 test "$(dpkg-deb -f "$deb" Architecture)" = "$(dpkg --print-architecture)"
 test "$(rpm -qp --qf '%{ARCH}' "$rpmfile")" = "$arch"
 test "$(rpm -qp --qf '%{VERSION}' "$rpmfile")" = "$version"
+test "$(rpm -qp --qf '%{LICENSE}' "$rpmfile")" = MIT
 rpm -qpR "$rpmfile"
 dpkg-deb -x "$deb" "$stage/unpacked-deb"
 mkdir "$stage/unpacked-rpm"
@@ -34,6 +38,7 @@ mkdir "$stage/unpacked-rpm"
 export QT_QPA_PLATFORM=offscreen
 expected="SSH Desk $version"
 for pkg in deb rpm; do
+    cmp LICENSE "$stage/unpacked-$pkg/usr/share/doc/sshdesk/copyright"
     test "$("$stage/unpacked-$pkg/usr/bin/SshDesk" --version)" = "$expected"
 done
 

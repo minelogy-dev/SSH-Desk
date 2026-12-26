@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 minelogy-dev
+// SPDX-License-Identifier: MIT
+
 #include "values.h"
 #include "preferences.h"
 #include "config.h"

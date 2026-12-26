@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 minelogy-dev
+// SPDX-License-Identifier: MIT
+
 // Single-file launcher. The linker embeds the signed application zip as a
 // Mach-O section. Keep each launch isolated, including concurrent runs.
 #include <mach-o/getsect.h>

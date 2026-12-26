@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 minelogy-dev
+# SPDX-License-Identifier: MIT
+
 # Run by /bin/sh -c. All variable inputs arrive on stdin, never as shell code.
 set -eu
 umask 077

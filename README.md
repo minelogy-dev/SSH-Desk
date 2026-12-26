@@ -1,5 +1,7 @@
 # SSH Desk 1.9
 
+**简体中文** · [English](README.en.md) · [MIT](LICENSE)
+
 [![CI](https://github.com/minelogy-dev/SSH-Desk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/minelogy-dev/SSH-Desk/actions/workflows/ci.yml)
 
 用 C++17、Qt 6 Widgets 和 CMake 编写的 OpenSSH 客户端配置编辑器。默认管理当前用户的 `~/.ssh/config`。Windows 对应 `%USERPROFILE%\.ssh\config`。可以在左侧保存多个本机、WSL 和 SSH 远程目录。
@@ -108,7 +110,7 @@ Windows 上的两个 **浏览** 按钮也提供 **Open WSL Folder**。如果从 
 
 ## 从源码构建
 
-需要 CMake 3.21 以上、Qt 6.4 以上和 C++17 编译器。Qt 模块为 Widgets、Concurrent、Test，关闭测试可传 `-DBUILD_TESTING=OFF`。Windows 请在与 Qt 套件匹配的 MSVC x64 开发者终端运行。Linux 可通过发行版安装 `qt6-base-dev` 和 `qt6-qpa-plugins`。
+需要 CMake 3.21 以上、Qt 6.4 以上和 C++17 编译器。Qt 模块为 Widgets、Concurrent、Test，关闭测试可传 `-DBUILD_TESTING=OFF`。Windows 请在与 Qt 套件匹配的 MSVC 开发者终端运行。Linux 可通过发行版安装 `qt6-base-dev` 和 `qt6-qpa-plugins`。
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="/path/to/Qt"
@@ -121,7 +123,7 @@ cmake --install build --config Release --prefix dist
 
 ### 持续集成
 
-推送到 `main` 或向它提交合并请求时，[CI](.github/workflows/ci.yml) 会并行构建并测试 Windows、Ubuntu 和 macOS，测试通过后打包。也可以在 GitHub Actions 里选择 **Run workflow** 手动运行。Windows 和 macOS 使用 Qt 6.8.3，Ubuntu 使用系统提供的 Qt 6。打包后会用 `--version` 检查应用能否加载 Qt 并退出，这一步不会打开配置文件。工作流不需要 SSH 密钥或远程服务器。
+推送到 `main` 或向它提交合并请求时，[CI](https://github.com/minelogy-dev/SSH-Desk/blob/main/.github/workflows/ci.yml) 会并行构建并测试 Windows、Ubuntu 和 macOS，测试通过后打包。也可以在 GitHub Actions 里选择 **Run workflow** 手动运行。Windows 和 macOS 使用 Qt 6.8.3，Ubuntu 使用系统提供的 Qt 6。打包后会用 `--version` 检查应用能否加载 Qt 并退出，这一步不会打开配置文件。工作流不需要 SSH 密钥或远程服务器。
 
 ### 维护界面翻译
 
@@ -147,3 +149,7 @@ lrelease -compress i18n/sshdesk_zh_CN.ts
 | `SSH_DESK_SCREENSHOTS` | 已存在的截图输出目录，用于检查窗口布局 |
 
 常规测试使用 `ssh -G -F` 离线解析固定样例，不会连接 SSH 服务器。WSL 原生文件选择器已在 Windows 11 和 Ubuntu-26.04 的临时目录中手动验证，CI 不操作本机 WSL 目录。
+
+## 许可证
+
+SSH Desk 采用 [MIT 许可证](LICENSE)。随包分发的第三方组件保留各自的许可证，详见 [Qt 及相关组件声明](https://github.com/minelogy-dev/SSH-Desk/tree/main/third_party/qt)。

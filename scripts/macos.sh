@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 minelogy-dev
+# SPDX-License-Identifier: MIT
+
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 build="$root/build-macos"
@@ -17,6 +20,8 @@ if [ -n "${QT_ROOT_DIR:-}" ]; then
 fi
 qtbin=$(dirname "$(command -v macdeployqt || printf '%s/bin/macdeployqt' "$CMAKE_PREFIX_PATH")")
 app="$build/dist/SshDesk.app"
+mkdir -p "$app/Contents/Resources"
+cp "$root/LICENSE" "$app/Contents/Resources/LICENSE"
 "$qtbin/macdeployqt" "$app" -always-overwrite -codesign=-
 codesign --verify --deep --strict "$app"
 arch=$(uname -m)

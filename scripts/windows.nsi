@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 minelogy-dev
+# SPDX-License-Identifier: MIT
+
 Unicode true
 !include "FileFunc.nsh"
 

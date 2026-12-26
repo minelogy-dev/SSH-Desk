@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
+<!-- SPDX-FileCopyrightText: 2026 minelogy-dev -->
+<!-- SPDX-License-Identifier: MIT -->
+
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
   <context>
     <name>Desk</name>
