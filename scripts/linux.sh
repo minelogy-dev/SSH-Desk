@@ -52,7 +52,10 @@ mkdir -p "$dir/usr/plugins/platforms" "$dir/usr/share/doc/sshdesk"
 cp "$plugins"/platforms/{libqxcb,libqoffscreen}.so "$dir/usr/plugins/platforms/"
 cp -r "$plugins"/xcbglintegrations "$dir/usr/plugins/"
 cp "$plugins"/platforms/libqwayland*.so "$dir/usr/plugins/platforms/"
-cp -r "$plugins"/wayland-* "$dir/usr/plugins/"
+for group in "$plugins"/wayland-*; do
+    case $group in *-server|*compositor*) continue ;; esac
+    cp -r "$group" "$dir/usr/plugins/"
+done
 cp third_party/qt/*txt "$dir/usr/share/doc/sshdesk/"
 cp /usr/share/doc/libqt6core6t64/copyright "$dir/usr/share/doc/sshdesk/qtbase-copyright"
 cat > "$dir/usr/bin/qt.conf" <<'EOF'
@@ -60,10 +63,28 @@ cat > "$dir/usr/bin/qt.conf" <<'EOF'
 Prefix=..
 Plugins=plugins
 EOF
+# linuxdeploy visits a single directory level for --deploy-deps-only.
+# Ask it to inspect every Qt plugin directory, including XCB and Wayland.
+deps=()
+for group in "$dir"/usr/plugins/*/; do
+    deps+=(--deploy-deps-only "$group")
+done
 "$stage/linuxdeploy" --appimage-extract-and-run --appdir "$dir" \
-    --deploy-deps-only "$dir/usr/plugins" --custom-apprun scripts/AppRun
+    "${deps[@]}" --custom-apprun scripts/AppRun
 test -f "$dir/usr/lib/libQt6Widgets.so.6"
-test -f "$dir/usr/lib/libQt6XcbQpa.so.6"
+for bin in "$dir/usr/bin/SshDesk" "$dir"/usr/plugins/*/*.so; do
+    libs=$(LD_LIBRARY_PATH="$dir/usr/lib" ldd "$bin")
+    if grep -q 'not found' <<< "$libs"; then
+        printf 'Missing library for %s\n%s\n' "$bin" "$libs" >&2
+        exit 1
+    fi
+    while read -r library; do
+        if [[ $(realpath "$library") != "$dir/usr/lib/"* ]]; then
+            echo "$bin depends on system Qt: $library" >&2
+            exit 1
+        fi
+    done < <(awk '/libQt6.* => / {print $3}' <<< "$libs")
+done
 test "$("$dir/AppRun" --version)" = "$expected"
 
 name="SSH-Desk-$version-linux-$arch"

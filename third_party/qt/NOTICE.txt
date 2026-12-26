@@ -12,5 +12,10 @@ https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qttranslations-everywhere
 https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtsvg-everywhere-src-6.8.3.tar.xz
 https://doc.qt.io/qt-6.8/licenses-used-in-qt.html
 
+Portable Linux builds bundle Qt from Ubuntu 24.04.
+Source and package details for the Linux runtime
+https://packages.ubuntu.com/source/noble/qt6-base
+https://packages.ubuntu.com/source/noble/qt6-wayland
+
 The Windows package also includes Microsoft Visual C++ runtime files.
 Copyright (c) Microsoft Corporation. All rights reserved.

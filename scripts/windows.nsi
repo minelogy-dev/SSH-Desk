@@ -1,5 +1,4 @@
 Unicode true
-!include "MUI2.nsh"
 !include "FileFunc.nsh"
 
 Name "SSH Desk"
@@ -34,6 +33,7 @@ Section
     SetErrorLevel $1
 SectionEnd
 !else
+!include "MUI2.nsh"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\SSHDesk"
 OutFile "..\packages\SSH-Desk-${VERSION}-windows-${ARCH}-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\SSH Desk"

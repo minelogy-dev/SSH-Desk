@@ -19,8 +19,9 @@ function Test-PeArchitecture([string] $Path) {
 Test-PeArchitecture $Executable
 Test-PeArchitecture "$QtRoot\bin\Qt6Core.dll"
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-$vsRoot = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-if (-not $vsRoot) { throw 'Visual Studio x64 C++ tools were not found.' }
+$tools = if ($Arch -eq 'arm64') { 'ARM64' } else { 'x86.x64' }
+$vsRoot = & $vswhere -latest -products '*' -requires "Microsoft.VisualStudio.Component.VC.Tools.$tools" -property installationPath
+if (-not $vsRoot) { throw "Visual Studio $Arch C++ tools were not found." }
 $runtime = Get-ChildItem "$vsRoot\VC\Redist\MSVC\*\$Arch\Microsoft.VC*.CRT" -Directory |
     Sort-Object { [version]$_.Parent.Parent.Name } -Descending | Select-Object -First 1
 if (-not $runtime) { throw "The $Arch Visual C++ runtime was not found." }

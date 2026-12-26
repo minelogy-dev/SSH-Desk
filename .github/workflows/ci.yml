@@ -36,7 +36,7 @@ jobs:
           - name: Windows ARM64
             os: windows-11-arm
             arch: arm64
-            qt: win64_msvc2022_arm64_cross_compiled
+            qt: win64_msvc2022_arm64
             installer: '*-setup.exe'
             portable: '*-portable.exe'
             bundle: '*.zip'
@@ -76,22 +76,13 @@ jobs:
             qt6-base-dev qt6-qpa-plugins qt6-wayland libgl-dev openssh-client \
             dpkg-dev rpm cpio squashfs-tools desktop-file-utils file patchelf
 
-      - name: Install Qt host tools for Windows ARM64
-        if: matrix.os == 'windows-11-arm'
-        id: host
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
-        with:
-          version: '6.8.3'
-          arch: win64_msvc2022_64
-          install-deps: false
-          set-env: false
-
       - name: Install Qt
         if: runner.os != 'Linux'
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: '6.8.3'
           arch: ${{ matrix.qt }}
+          archives: qtbase qttools qttranslations qtsvg
           install-deps: false
 
       - name: Build, test and bundle the macOS app
@@ -102,10 +93,9 @@ jobs:
         if: runner.os == 'Windows'
         env:
           PLATFORM: ${{ matrix.arch }}
-          QT_HOST_PATH: ${{ steps.host.outputs.qt-root-dir }}
         run: |
           $platformName = if ($env:PLATFORM -eq 'arm64') { 'ARM64' } else { 'x64' }
-          cmake -S . -B build -A $platformName -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DQT_HOST_PATH=$env:QT_HOST_PATH"
+          cmake -S . -B build -A $platformName -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
 
       - name: Configure Linux
         if: runner.os == 'Linux'
