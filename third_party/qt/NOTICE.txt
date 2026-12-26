@@ -1,0 +1,16 @@
+SSH Desk uses dynamically linked Qt libraries.
+Copyright (C) The Qt Company Ltd. and other contributors.
+
+The Qt libraries bundled with the Windows and macOS CI builds are provided
+under the GNU Lesser General Public License, version 3. The accompanying
+files contain the LGPL and GPL license texts. You may replace the Qt
+libraries with compatible modified versions and debug those modifications.
+
+Qt 6.8.3 source code and third-party notices
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qttranslations-everywhere-src-6.8.3.tar.xz
+https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtsvg-everywhere-src-6.8.3.tar.xz
+https://doc.qt.io/qt-6.8/licenses-used-in-qt.html
+
+The Windows package also includes Microsoft Visual C++ runtime files.
+Copyright (c) Microsoft Corporation. All rights reserved.

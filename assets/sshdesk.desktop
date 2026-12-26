@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SSH Desk
+Comment=Edit your OpenSSH client configuration
+Comment[zh_CN]=编辑当前用户的 SSH 客户端配置
+Exec=SshDesk
+Icon=sshdesk
+Terminal=false
+Categories=Network;Utility;
+Keywords=OpenSSH;SSH;config;

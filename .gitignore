@@ -1,0 +1,12 @@
+/build*/
+/out/
+/dist/
+/cmake-build-*/
+/CMakeUserPresets.json
+/.ssh/
+.env
+.env.*
+*.user
+.DS_Store
+.vs/
+.vscode/

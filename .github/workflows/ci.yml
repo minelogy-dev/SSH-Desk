@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SSH_DESK_ALLOW_REMOTE_TEST: '0'
+
+jobs:
+  build:
+    name: '${{ matrix.name }}'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2022
+            package: dist
+          - name: Ubuntu 24.04 x64
+            os: ubuntu-24.04
+            package: build/sshdesk_*.deb
+          - name: macOS arm64
+            os: macos-15
+            package: build-macos/SSH-Desk-macOS.zip
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install system Qt and packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-qpa-plugins libgl-dev dpkg-dev openssh-client
+
+      - name: Install Qt
+        if: runner.os != 'Linux'
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          install-deps: false
+
+      - name: Build, test and bundle the macOS app
+        if: runner.os == 'macOS'
+        run: sh scripts/macos.sh
+
+      - name: Configure
+        if: runner.os != 'macOS'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_TESTING=ON
+
+      - name: Build
+        if: runner.os != 'macOS'
+        run: cmake --build build --config MinSizeRel --parallel 3
+
+      - name: Test
+        if: runner.os != 'macOS'
+        run: ctest --test-dir build -C MinSizeRel --output-on-failure
+
+      - name: Bundle Windows app
+        if: runner.os == 'Windows'
+        run: ./scripts/windows.ps1 -Executable build/MinSizeRel/SshDesk.exe -QtRoot $env:QT_ROOT_DIR -Destination dist
+
+      - name: Build Debian package
+        if: runner.os == 'Linux'
+        working-directory: build
+        run: |
+          cpack -G DEB
+          dpkg-deb --info sshdesk_*.deb
+          dpkg-deb --contents sshdesk_*.deb
+
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SSH-Desk-Windows-x64
+          path: ${{ matrix.package }}
+          archive: ${{ runner.os == 'Windows' }}
+          if-no-files-found: error
+          retention-days: 14

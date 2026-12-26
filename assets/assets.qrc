@@ -1,0 +1,6 @@
+<RCC>
+ <qresource prefix="/desk">
+  <file>storage.sh</file>
+  <file alias="i18n/sshdesk_zh_CN.qm">../i18n/sshdesk_zh_CN.qm</file>
+ </qresource>
+</RCC>
