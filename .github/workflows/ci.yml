@@ -32,8 +32,11 @@ jobs:
           - name: Ubuntu 24.04 x64
             os: ubuntu-24.04
             package: build/sshdesk_*.deb
+          - name: Ubuntu 24.04 arm64
+            os: ubuntu-24.04-arm
+            package: build/sshdesk_*.deb
           - name: macOS arm64
-            os: macos-15
+            os: macos-26
             package: build-macos/SSH-Desk-macOS.zip
 
     steps:
@@ -65,6 +68,14 @@ jobs:
       - name: Build
         if: runner.os != 'macOS'
         run: cmake --build build --config MinSizeRel --parallel 3
+
+      - name: Check Windows file ownership in temporary directory
+        if: runner.os == 'Windows'
+        run: |
+          $probe = New-TemporaryFile
+          Get-Acl -LiteralPath $probe.FullName | Select-Object Owner
+          [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+          Remove-Item -LiteralPath $probe.FullName
 
       - name: Test
         if: runner.os != 'macOS'

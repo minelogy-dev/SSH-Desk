@@ -2,6 +2,7 @@
 #include "design.h"
 
 #include <QApplication>
+#include <QTextStream>
 
 int main(int argc, char **argv)
 {
@@ -10,6 +11,11 @@ int main(int argc, char **argv)
     QApplication::setApplicationName("SshDesk");
     QApplication::setApplicationDisplayName("SSH Desk");
     QApplication::setApplicationVersion("1.9.0");
+    if (app.arguments().contains("--version")) {
+        QTextStream(stdout) << app.applicationDisplayName() << ' '
+                            << app.applicationVersion() << Qt::endl;
+        return 0;
+    }
     Design::install(app);
     Window window;
     window.show();

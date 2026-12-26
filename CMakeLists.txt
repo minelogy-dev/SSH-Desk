@@ -58,7 +58,7 @@ if(BUILD_TESTING)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     add_executable(desk_tests tests/test.cpp)
     target_link_libraries(desk_tests PRIVATE desk Qt6::Test)
-    add_test(NAME desk_tests COMMAND desk_tests)
+    add_test(NAME desk_tests COMMAND desk_tests -v2)
     set_tests_properties(desk_tests PROPERTIES
         TIMEOUT 100
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1")

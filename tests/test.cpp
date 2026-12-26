@@ -5,6 +5,7 @@
 #include "prompts.h"
 
 #include <QApplication>
+#include <QDialog>
 #include <QAction>
 #include <QCompleter>
 #include <QHelpEvent>
@@ -103,6 +104,26 @@ static void verifyDialogFrame(QWidget *dialog)
 class Tests : public QObject {
     Q_OBJECT
     QTemporaryDir settingsRoot;
+
+    // Turn an unexpected blocking dialog into a useful test failure instead of
+    // letting its nested event loop consume the timeout for the entire suite.
+    bool eventFilter(QObject *obj, QEvent *event) override
+    {
+        if (event->type() == QEvent::Show) {
+            auto *dialog = qobject_cast<QDialog *>(obj);
+            if (dialog && dialog->isModal()) {
+                QTimer::singleShot(8000, dialog, [dialog] {
+                    if (QApplication::activeModalWidget() != dialog) return;
+                    const QString problem = "Unhandled dialog: " + dialog->objectName()
+                                          + " " + dialog->windowTitle();
+                    QTest::qFail(qPrintable(problem), __FILE__, __LINE__);
+                    dialog->reject();
+                });
+            }
+        }
+        return false;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -112,6 +133,7 @@ private slots:
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settingsRoot.path());
         Design::install(*qApp);
+        qApp->installEventFilter(this);
         Preferences p;
         p.language = "zh_CN";
         p.applyLanguage();
@@ -272,6 +294,9 @@ private slots:
         const auto loc = Location::local(temp.path());
         const QByteArray base("Host sample\n    HostName demo.example.org\n    Compression \"YES\" # keep\n");
         QVERIFY(Storage::save(loc,"config",{},base).ok());
+        const auto initial = Storage::openDirectory(loc, "config");
+        QVERIFY2(initial.ok(), qPrintable(initial.error));
+        QCOMPARE(initial.file.bytes, base);
         Design::setTheme("light");
         Window win(loc,false);
         win.setAttribute(Qt::WA_DontShowOnScreen);
