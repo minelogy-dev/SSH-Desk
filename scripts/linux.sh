@@ -72,6 +72,18 @@ done
 "$stage/linuxdeploy" --appimage-extract-and-run --appdir "$dir" \
     "${deps[@]}" --custom-apprun scripts/AppRun
 test -f "$dir/usr/lib/libQt6Widgets.so.6"
+
+# linuxdeploy excludes these by default. Minimal desktops such as WSLg can
+# have working graphics drivers but no OpenGL entry points or X session libs.
+# Keep graphics drivers and the GL dispatch implementation on the host.
+multiarch=$(dpkg-architecture -qDEB_HOST_MULTIARCH)
+bundle_lib() {
+    cp -L "/usr/lib/$multiarch/$1" "$dir/usr/lib/$1"
+    cp -L "/usr/share/doc/$2/copyright" "$dir/usr/share/doc/sshdesk/$2-copyright"
+}
+bundle_lib libOpenGL.so.0 libopengl0
+bundle_lib libSM.so.6 libsm6
+bundle_lib libICE.so.6 libice6
 for bin in "$dir/usr/bin/SshDesk" "$dir"/usr/plugins/*/*.so; do
     libs=$(LD_LIBRARY_PATH="$dir/usr/lib" ldd "$bin")
     if grep -q 'not found' <<< "$libs"; then

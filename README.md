@@ -121,7 +121,7 @@ cmake --install build --config Release --prefix dist
 
 ### 持续集成
 
-推送到 `main` 或向它提交合并请求时，[CI](.github/workflows/ci.yml) 会并行构建并测试 Windows、Ubuntu 和 macOS，测试通过后打包。也可以在 GitHub Actions 里选择 **Run workflow** 手动运行。Windows 和 macOS 使用 Qt 6.8.3，Ubuntu 使用系统提供的 Qt 6。工作流不需要 SSH 密钥或远程服务器。
+推送到 `main` 或向它提交合并请求时，[CI](.github/workflows/ci.yml) 会并行构建并测试 Windows、Ubuntu 和 macOS，测试通过后打包。也可以在 GitHub Actions 里选择 **Run workflow** 手动运行。Windows 和 macOS 使用 Qt 6.8.3，Ubuntu 使用系统提供的 Qt 6。打包后会用 `--version` 检查应用能否加载 Qt 并退出，这一步不会打开配置文件。工作流不需要 SSH 密钥或远程服务器。
 
 ### 维护界面翻译
 

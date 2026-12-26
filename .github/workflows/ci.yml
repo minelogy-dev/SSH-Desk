@@ -57,7 +57,7 @@ jobs:
             portable: '*-portable'
             bundle: '*.zip'
           - name: macOS Apple Silicon
-            os: macos-26
+            os: macos-15
             qt: clang_64
             installer: '*.pkg'
             portable: '*-portable'
