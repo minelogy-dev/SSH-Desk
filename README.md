@@ -8,9 +8,17 @@
 
 从 [GitHub Actions](https://github.com/minelogy-dev/SSH-Desk/actions/workflows/ci.yml?query=branch%3Amain) 选择主分支最近一次通过的构建，在 **Artifacts** 下载对应平台的文件。构建包保留 14 天。
 
-- **Windows x64**　完整解压 ZIP，双击 `SshDesk.exe`。保留旁边的 DLL 和 `platforms` 文件夹。
-- **Ubuntu 24.04 x64**　用系统软件安装器打开 `.deb`，或在下载目录运行 `sudo apt install ./sshdesk_1.9.0_amd64.deb`。安装后从应用菜单打开 SSH Desk。
-- **macOS Apple 芯片**　解压 `SSH-Desk-macOS.zip`，将 `SshDesk.app` 移入“应用程序”。构建包未使用 Apple Developer ID 签名，也未公证。也可以安装 Qt 6、CMake 和 Xcode 命令行工具，在源码根目录运行 `sh scripts/macos.sh`。
+| 平台 | 架构 | 安装版 | 单文件便携版 | 解压运行 |
+| --- | --- | --- | --- | --- |
+| Windows | x64、ARM64 | `*-setup.exe` | `*-portable.exe` | `.zip` |
+| macOS | Intel、Apple 芯片 | `.pkg` | `*-portable` | `.zip` 中的 `SshDesk.app` |
+| Linux | x86_64、aarch64 | `.deb`、`.rpm` | `.AppImage` | `.tar.xz` 中的 `AppRun` |
+
+- **选架构**　Intel 和 AMD 的 64 位处理器选 x64、x86_64 或 amd64，Apple 芯片和其他 64 位 ARM 处理器选 arm64 或 aarch64。
+- **Windows**　安装版创建开始菜单快捷方式，可在系统设置中卸载。便携版双击启动。ZIP 需完整解压，保留旁边的 DLL 和 `platforms` 文件夹。
+- **macOS**　打开 PKG 安装，或将 ZIP 中的应用移入“应用程序”。单文件版下载后用 `chmod +x` 添加执行权限。CI 使用本地签名，未使用 Apple Developer ID 签名或公证，系统可能阻止打开。
+- **Linux**　Debian / Ubuntu 系使用 `sudo apt install ./文件名.deb`，Fedora 系使用 `sudo dnf install ./文件名.rpm`。AppImage 添加执行权限后即可启动。没有 FUSE 时可以追加 `--appimage-extract-and-run`。也可完整解开 `.tar.xz` 后运行 `./SSH-Desk/AppRun`。
+- Windows 和 macOS 的单文件版包含动态 Qt 库，启动时释放到独立临时目录，正常退出后清理。单文件版和安装版都使用当前用户的偏好设置和 SSH 配置。Linux 原生包使用系统 Qt，便携包包含 Qt。Linux 包在 Ubuntu 24.04 构建，较旧的系统可能缺少所需的运行库。
 
 ### 第一次配置主机
 
@@ -109,7 +117,7 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix dist
 ```
 
-系统能直接找到 Qt 时可省去 `CMAKE_PREFIX_PATH`。Windows 测试前把 Qt 的 `bin` 加入 PATH。重新发布 Windows 版本可使用 [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html)。macOS 脚本会执行测试并调用 [macdeployqt](https://doc.qt.io/qt-6/macos-deployment.html)。在 Ubuntu 上安装 `dpkg-dev` 后，运行 `cd build && cpack -G DEB` 可生成安装包。
+系统能直接找到 Qt 时可省去 `CMAKE_PREFIX_PATH`。Windows 测试前把 Qt 的 `bin` 加入 PATH。重新发布 Windows 版本可使用 [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html)。在 macOS 上执行 `sh scripts/macos.sh` 可构建并测试应用，脚本会调用 [macdeployqt](https://doc.qt.io/qt-6/macos-deployment.html)。在 Ubuntu 上安装 `dpkg-dev` 后，运行 `cd build && cpack -G DEB` 可生成安装包。
 
 ### 持续集成
 

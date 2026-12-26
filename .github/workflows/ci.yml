@@ -28,16 +28,40 @@ jobs:
         include:
           - name: Windows x64
             os: windows-2022
-            package: dist
+            arch: x64
+            qt: win64_msvc2022_64
+            installer: '*-setup.exe'
+            portable: '*-portable.exe'
+            bundle: '*.zip'
+          - name: Windows ARM64
+            os: windows-11-arm
+            arch: arm64
+            qt: win64_msvc2022_arm64_cross_compiled
+            installer: '*-setup.exe'
+            portable: '*-portable.exe'
+            bundle: '*.zip'
           - name: Ubuntu 24.04 x64
             os: ubuntu-24.04
-            package: build/sshdesk_*.deb
-          - name: Ubuntu 24.04 arm64
+            installer: '*.deb'
+            portable: '*.AppImage'
+            bundle: '*.tar.xz'
+          - name: Ubuntu 24.04 ARM64
             os: ubuntu-24.04-arm
-            package: build/sshdesk_*.deb
-          - name: macOS arm64
+            installer: '*.deb'
+            portable: '*.AppImage'
+            bundle: '*.tar.xz'
+          - name: macOS Intel
+            os: macos-15-intel
+            qt: clang_64
+            installer: '*.pkg'
+            portable: '*-portable'
+            bundle: '*.zip'
+          - name: macOS Apple Silicon
             os: macos-26
-            package: build-macos/SSH-Desk-macOS.zip
+            qt: clang_64
+            installer: '*.pkg'
+            portable: '*-portable'
+            bundle: '*.zip'
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,56 +72,92 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qt6-base-dev qt6-qpa-plugins libgl-dev dpkg-dev openssh-client
+          sudo apt-get install -y --no-install-recommends \
+            qt6-base-dev qt6-qpa-plugins qt6-wayland libgl-dev openssh-client \
+            dpkg-dev rpm cpio squashfs-tools desktop-file-utils file patchelf
+
+      - name: Install Qt host tools for Windows ARM64
+        if: matrix.os == 'windows-11-arm'
+        id: host
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          install-deps: false
+          set-env: false
 
       - name: Install Qt
         if: runner.os != 'Linux'
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: '6.8.3'
+          arch: ${{ matrix.qt }}
           install-deps: false
 
       - name: Build, test and bundle the macOS app
         if: runner.os == 'macOS'
         run: sh scripts/macos.sh
 
-      - name: Configure
-        if: runner.os != 'macOS'
+      - name: Configure Windows
+        if: runner.os == 'Windows'
+        env:
+          PLATFORM: ${{ matrix.arch }}
+          QT_HOST_PATH: ${{ steps.host.outputs.qt-root-dir }}
+        run: |
+          $platformName = if ($env:PLATFORM -eq 'arm64') { 'ARM64' } else { 'x64' }
+          cmake -S . -B build -A $platformName -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" "-DQT_HOST_PATH=$env:QT_HOST_PATH"
+
+      - name: Configure Linux
+        if: runner.os == 'Linux'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_TESTING=ON
 
       - name: Build
         if: runner.os != 'macOS'
         run: cmake --build build --config MinSizeRel --parallel 3
 
-      - name: Check Windows file ownership in temporary directory
-        if: runner.os == 'Windows'
-        run: |
-          $probe = New-TemporaryFile
-          Get-Acl -LiteralPath $probe.FullName | Select-Object Owner
-          [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-          Remove-Item -LiteralPath $probe.FullName
-
       - name: Test
         if: runner.os != 'macOS'
         run: ctest --test-dir build -C MinSizeRel --output-on-failure
 
-      - name: Bundle Windows app
+      - name: Build and test Windows packages
         if: runner.os == 'Windows'
-        run: ./scripts/windows.ps1 -Executable build/MinSizeRel/SshDesk.exe -QtRoot $env:QT_ROOT_DIR -Destination dist
+        env:
+          SSH_DESK_PACKAGE_TEST: '1'
+        run: ./scripts/windows.ps1 -Executable build/MinSizeRel/SshDesk.exe -QtRoot $env:QT_ROOT_DIR -Arch ${{ matrix.arch }}
 
-      - name: Build Debian package
+      - name: Build and test Linux packages
         if: runner.os == 'Linux'
-        working-directory: build
-        run: |
-          cpack -G DEB
-          dpkg-deb --info sshdesk_*.deb
-          dpkg-deb --contents sshdesk_*.deb
+        run: bash scripts/linux.sh
 
-      - name: Upload package
+      - name: Upload installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: SSH-Desk-Windows-x64
-          path: ${{ matrix.package }}
-          archive: ${{ runner.os == 'Windows' }}
+          path: packages/${{ matrix.installer }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload portable executable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: packages/${{ matrix.portable }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: packages/${{ matrix.bundle }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload RPM
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: packages/*.rpm
+          archive: false
           if-no-files-found: error
           retention-days: 14

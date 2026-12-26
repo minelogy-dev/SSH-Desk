@@ -58,7 +58,7 @@ if(BUILD_TESTING)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     add_executable(desk_tests tests/test.cpp)
     target_link_libraries(desk_tests PRIVATE desk Qt6::Test)
-    add_test(NAME desk_tests COMMAND desk_tests -v2)
+    add_test(NAME desk_tests COMMAND desk_tests)
     set_tests_properties(desk_tests PROPERTIES
         TIMEOUT 100
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1")
@@ -73,6 +73,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins, openssh-client")
     set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "fonts-noto-cjk, qt6-translations-l10n")
+    set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
+    set(CPACK_RPM_PACKAGE_ARCHITECTURE "${CMAKE_SYSTEM_PROCESSOR}")
+    set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtbase-gui, openssh-clients")
+    set(CPACK_RPM_PACKAGE_LICENSE "Unspecified")
+    set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
+        "/usr/share/applications" "/usr/share/icons" "/usr/share/icons/hicolor"
+        "/usr/share/icons/hicolor/scalable" "/usr/share/icons/hicolor/scalable/apps")
     set(CPACK_STRIP_FILES ON)
     include(CPack)
 endif()

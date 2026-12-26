@@ -16,6 +16,31 @@ if [ -n "${QT_ROOT_DIR:-}" ]; then
     cp "$root"/third_party/qt/*.txt "$build/dist/SshDesk.app/Contents/Resources/licenses/"
 fi
 qtbin=$(dirname "$(command -v macdeployqt || printf '%s/bin/macdeployqt' "$CMAKE_PREFIX_PATH")")
-"$qtbin/macdeployqt" "$build/dist/SshDesk.app" -always-overwrite
-ditto -c -k --keepParent "$build/dist/SshDesk.app" "$build/SSH-Desk-macOS.zip"
-printf 'Created %s\n' "$build/SSH-Desk-macOS.zip"
+app="$build/dist/SshDesk.app"
+"$qtbin/macdeployqt" "$app" -always-overwrite -codesign=-
+codesign --verify --deep --strict "$app"
+arch=$(uname -m)
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Contents/Info.plist")
+name="SSH-Desk-$version-macos-$arch"
+packages="$root/packages"
+mkdir -p "$packages"
+zip="$packages/$name.zip"
+ditto -c -k --keepParent "$app" "$zip"
+
+pkgbuild --root "$build/dist" --install-location /Applications --version "$version" \
+    --identifier app.sshdesk.editor "$packages/$name.pkg"
+pkgutil --payload-files "$packages/$name.pkg" > "$build/pkg-contents.txt"
+grep -q 'SshDesk.app/Contents/MacOS/SshDesk' "$build/pkg-contents.txt"
+
+# Embed the compressed .app in a native launcher, keeping Qt dynamically linked.
+portable="$packages/$name-portable"
+clang++ -std=c++17 -Os -arch "$arch" "$root/scripts/macos-portable.cpp" \
+    -Xlinker -sectcreate -Xlinker __DATA -Xlinker __sshdesk -Xlinker "$zip" -o "$portable"
+codesign --force --sign - "$portable"
+codesign --verify --strict "$portable"
+lipo "$app/Contents/MacOS/SshDesk" -verify_arch "$arch"
+lipo "$portable" -verify_arch "$arch"
+unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
+test "$("$app/Contents/MacOS/SshDesk" --version)" = "SSH Desk $version"
+test "$("$portable" --version)" = "SSH Desk $version"
+printf 'Created packages in %s\n' "$packages"

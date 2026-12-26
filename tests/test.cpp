@@ -127,6 +127,22 @@ class Tests : public QObject {
 private slots:
     void initTestCase()
     {
+#ifdef Q_OS_WIN
+        // Elevated runners default to BUILTIN\\Administrators for new files.
+        // Give this test process the same default owner as a regular session.
+        if (qEnvironmentVariableIsSet("GITHUB_ACTIONS")) {
+            HANDLE token = nullptr;
+            QVERIFY(OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY | TOKEN_ADJUST_DEFAULT, &token));
+            DWORD length = 0;
+            QByteArray buffer(sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE, '\0');
+            const bool queried = GetTokenInformation(token, TokenUser, buffer.data(),
+                                                     DWORD(buffer.size()), &length);
+            TOKEN_OWNER owner{queried ? reinterpret_cast<TOKEN_USER *>(buffer.data())->User.Sid : nullptr};
+            const bool set = queried && SetTokenInformation(token, TokenOwner, &owner, sizeof(owner));
+            CloseHandle(token);
+            QVERIFY2(set, "Could not make the current test account the owner of new files");
+        }
+#endif
         QVERIFY(settingsRoot.isValid());
         QCoreApplication::setOrganizationName("SshDeskTests");
         QCoreApplication::setApplicationName("DeskTests");
