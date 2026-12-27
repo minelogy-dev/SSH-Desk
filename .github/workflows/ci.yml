@@ -60,7 +60,7 @@ jobs:
             portable: '*-portable'
             bundle: '*.zip'
           - name: macOS Apple Silicon
-            os: macos-15
+            os: macos-26
             qt: clang_64
             installer: '*.pkg'
             portable: '*-portable'
@@ -90,6 +90,8 @@ jobs:
 
       - name: Build, test and bundle the macOS app
         if: runner.os == 'macOS'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '12.0'
         run: sh scripts/macos.sh
 
       - name: Configure Windows
