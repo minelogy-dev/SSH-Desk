@@ -13,7 +13,7 @@
 | 平台 | 架构 | 安装版 | 单文件便携版 | 解压运行 |
 | --- | --- | --- | --- | --- |
 | Windows | x64、ARM64 | `*-setup.exe` | `*-portable.exe` | `.zip` |
-| macOS | Intel、Apple 芯片 | `.pkg` | `*-portable` | `.zip` 中的 `SshDesk.app` |
+| macOS 13 及以上 | Intel、Apple 芯片 | `.pkg` | `*-portable` | `.zip` 中的 `SshDesk.app` |
 | Linux | x86_64、aarch64 | `.deb`、`.rpm` | `.AppImage` | `.tar.xz` 中的 `AppRun` |
 
 - **选架构**　Intel 和 AMD 的 64 位处理器选 x64、x86_64 或 amd64，Apple 芯片和其他 64 位 ARM 处理器选 arm64 或 aarch64。
@@ -119,11 +119,11 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix dist
 ```
 
-系统能直接找到 Qt 时可省去 `CMAKE_PREFIX_PATH`。Windows 测试前把 Qt 的 `bin` 加入 PATH。重新发布 Windows 版本可使用 [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html)。在 macOS 上执行 `sh scripts/macos.sh` 可构建并测试应用，脚本会调用 [macdeployqt](https://doc.qt.io/qt-6/macos-deployment.html)。在 Ubuntu 上安装 `dpkg-dev` 后，运行 `cd build && cpack -G DEB` 可生成安装包。
+系统能直接找到 Qt 时可省去 `CMAKE_PREFIX_PATH`。Windows 测试前把 Qt 的 `bin` 加入 PATH。重新发布 Windows 版本可使用 [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html)。使用 macOS 26 SDK 时建议选择 [Qt 6.10 或更新版本](https://doc.qt.io/qt-6.10/supported-platforms.html)。在 macOS 上执行 `sh scripts/macos.sh` 可构建并测试应用，脚本会调用 [macdeployqt](https://doc.qt.io/qt-6/macos-deployment.html)。在 Ubuntu 上安装 `dpkg-dev` 后，运行 `cd build && cpack -G DEB` 可生成安装包。
 
 ### 持续集成
 
-推送到 `main` 或向它提交合并请求时，[CI](https://github.com/minelogy-dev/SSH-Desk/blob/main/.github/workflows/ci.yml) 会并行构建并测试 Windows、Ubuntu 和 macOS，测试通过后打包。也可以在 GitHub Actions 里选择 **Run workflow** 手动运行。Windows 和 macOS 使用 Qt 6.8.3，Ubuntu 使用系统提供的 Qt 6。打包后会用 `--version` 检查应用能否加载 Qt 并退出，这一步不会打开配置文件。工作流不需要 SSH 密钥或远程服务器。
+推送到 `main` 或向它提交合并请求时，[CI](https://github.com/minelogy-dev/SSH-Desk/blob/main/.github/workflows/ci.yml) 会并行构建并测试 Windows、Ubuntu 和 macOS，测试通过后打包。也可以在 GitHub Actions 里选择 **Run workflow** 手动运行。Windows 使用 Qt 6.8.3，macOS 使用 Qt 6.10.3，Ubuntu 使用系统提供的 Qt 6。打包后会用 `--version` 检查应用能否加载 Qt 并退出，这一步不会打开配置文件。工作流不需要 SSH 密钥或远程服务器。
 
 ### 维护界面翻译
 

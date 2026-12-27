@@ -13,7 +13,7 @@ Open the latest successful `main` build in [GitHub Actions](https://github.com/m
 | Platform | Architecture | Installer | Single executable | Archive |
 | --- | --- | --- | --- | --- |
 | Windows | x64, ARM64 | `*-setup.exe` | `*-portable.exe` | `.zip` |
-| macOS | Intel, Apple silicon | `.pkg` | `*-portable` | `SshDesk.app` in a `.zip` |
+| macOS 13 or later | Intel, Apple silicon | `.pkg` | `*-portable` | `SshDesk.app` in a `.zip` |
 | Linux | x86_64, aarch64 | `.deb`, `.rpm` | `.AppImage` | `AppRun` in a `.tar.xz` |
 
 - **Choose an architecture.** For 64-bit Intel and AMD CPUs, look for x64, x86_64 or amd64. For Apple silicon and other 64-bit ARM CPUs, choose arm64 or aarch64.
@@ -125,11 +125,11 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --install build --config Release --prefix dist
 ```
 
-Omit `CMAKE_PREFIX_PATH` if CMake already finds Qt. On Windows, [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html) can gather the Qt runtime. On macOS, `sh scripts/macos.sh` builds, tests and packages the app using [macdeployqt](https://doc.qt.io/qt-6/macos-deployment.html). On Ubuntu, install `dpkg-dev` and run `cd build && cpack -G DEB` to create a Debian package.
+Omit `CMAKE_PREFIX_PATH` if CMake already finds Qt. On Windows, [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html) can gather the Qt runtime. Use [Qt 6.10 or newer](https://doc.qt.io/qt-6.10/supported-platforms.html) with the macOS 26 SDK. On macOS, `sh scripts/macos.sh` builds, tests and packages the app using [macdeployqt](https://doc.qt.io/qt-6/macos-deployment.html). On Ubuntu, install `dpkg-dev` and run `cd build && cpack -G DEB` to create a Debian package.
 
 ### Continuous integration
 
-[CI](https://github.com/minelogy-dev/SSH-Desk/blob/main/.github/workflows/ci.yml) runs on pushes and pull requests to `main`. You can also select **Run workflow** in GitHub Actions. The six jobs build and test natively on Windows, Ubuntu and macOS. Windows and macOS use Qt 6.8.3. Ubuntu uses system Qt. Package checks start the app with `--version` and exit before opening any configuration. CI needs no SSH keys or remote server.
+[CI](https://github.com/minelogy-dev/SSH-Desk/blob/main/.github/workflows/ci.yml) runs on pushes and pull requests to `main`. You can also select **Run workflow** in GitHub Actions. The six jobs build and test natively on Windows, Ubuntu and macOS. Windows uses Qt 6.8.3, macOS uses Qt 6.10.3 and Ubuntu uses system Qt. Package checks start the app with `--version` and exit before opening any configuration. CI needs no SSH keys or remote server.
 
 ### Maintain translations
 

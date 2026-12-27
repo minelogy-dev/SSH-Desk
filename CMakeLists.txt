@@ -10,17 +10,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Concurrent)
-
-# Qt 6.8's OpenGL wrapper adds a legacy fallback link flag even when
-# the selected SDK no longer ships AGL (macOS 26 and later).
-if(APPLE AND TARGET WrapOpenGL::WrapOpenGL AND NOT WrapOpenGL_AGL)
-    get_target_property(qt_gl_links WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
-    if("-framework AGL" IN_LIST qt_gl_links)
-        list(REMOVE_ITEM qt_gl_links "-framework AGL")
-        set_property(TARGET WrapOpenGL::WrapOpenGL PROPERTY INTERFACE_LINK_LIBRARIES "${qt_gl_links}")
-    endif()
-endif()
-
 if(MSVC)
     add_compile_options(/utf-8 /permissive- /Zc:__cplusplus)
 endif()
